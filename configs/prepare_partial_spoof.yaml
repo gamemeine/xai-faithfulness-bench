@@ -1,0 +1,26 @@
+seed: 42
+
+paths:
+  raw_audio_dir: "data/raw/partial-spoof"
+  output_dir: "data/processed/partial-spoof/real_into_real"
+
+splits:
+  max_train_clips: 2580   # 50/50 balanced
+  max_val_clips: 500
+  max_test_clips: 1000
+
+audio:
+  sample_rate: 16000
+  clip_duration_sec: 4.0
+  n_fft: 512
+  win_length: 400         # 25 ms
+  hop_length: 160         # 10 ms
+  n_mels: 80
+  eps_floor: 1.0e-6
+
+partial_spoof:
+  mode: "real_into_real"                                      # Options: standard, real_into_real
+  segment_labels_dir: "data/raw/partial-spoof/segment_labels"
+  segment_resolution_sec: 0.16                          # Matches *_seglab_0.16.npy
+  splice_min_sec: 0.4                                   # Used only for real_into_real
+  splice_max_sec: 1.0                                   # Used only for real_into_real

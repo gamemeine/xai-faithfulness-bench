@@ -45,6 +45,9 @@ uv run python scripts/prepare_asvspoof.py --config configs/prepare_asvspoof.yaml
 # optional: export 3 random WAV pairs (clean vs planted) into samples/ for listening
 uv run python scripts/save_sample_wav.py --config configs/prepare_asvspoof.yaml
 
+# prepare PartialSpoof (standard or real_into_real)
+uv run python scripts/prepare_partial_spoof.py --config configs/prepare_partial_spoof.yaml
+
 # train ResNet-18 detector (logs in tb_logs/, checkpoints in checkpoints/)
 uv run python scripts/train.py --config configs/train.yaml
 

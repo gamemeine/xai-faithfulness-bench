@@ -57,6 +57,27 @@ class PrepareDataConfig(BaseModel):
             return cls(**yaml.safe_load(f))
 
 
+class PartialSpoofOptions(BaseModel):
+    mode: Literal["standard", "real_into_real"] = "standard"
+    segment_labels_dir: Path = Path("data/raw/partial-spoof/segment_labels")
+    segment_resolution_sec: float = 0.16
+    splice_min_sec: float = 0.4
+    splice_max_sec: float = 1.0
+
+
+class PreparePartialSpoofConfig(BaseModel):
+    seed: int = 42
+    paths: PathsConfig
+    splits: SplitsConfig
+    audio: AudioConfig
+    partial_spoof: PartialSpoofOptions = PartialSpoofOptions()
+
+    @classmethod
+    def from_yaml(cls, path: str | Path) -> "PreparePartialSpoofConfig":
+        with open(path, encoding="utf-8") as f:
+            return cls(**yaml.safe_load(f))
+
+
 class DataLoaderConfig(BaseModel):
     processed_dir: Path
     batch_size: int = 32
