@@ -48,7 +48,7 @@ def build_split(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate planted ground truth dataset from clean bonafide audio.")
-    parser.add_argument("--config", type=str, default="configs/prepare_data.yaml")
+    parser.add_argument("--config", type=str, default="configs/prepare_asvspoof.yaml")
     args = parser.parse_args()
 
     cfg = PrepareDataConfig.from_yaml(args.config)

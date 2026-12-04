@@ -40,10 +40,10 @@ Each stage uses a dedicated YAML config in `configs/`
 
 ```bash
 # generate log-mel spectrograms, GT masks, and inject planted artifacts from raw audio
-uv run python scripts/prepare_data.py --config configs/prepare_data.yaml
+uv run python scripts/prepare_asvspoof.py --config configs/prepare_asvspoof.yaml
 
 # optional: export 3 random WAV pairs (clean vs planted) into samples/ for listening
-uv run python scripts/save_samples.py --config configs/prepare_data.yaml
+uv run python scripts/save_sample_wav.py --config configs/prepare_asvspoof.yaml
 
 # train ResNet-18 detector (logs in tb_logs/, checkpoints in checkpoints/)
 uv run python scripts/train.py --config configs/train.yaml

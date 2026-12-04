@@ -10,7 +10,7 @@ from xai_bench.data.artifacts import LogMelExtractor, inject_artifact, load_fixe
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Export random audio sample pairs (clean vs planted) to WAV.")
-    parser.add_argument("--config", type=str, default="configs/prepare_data.yaml")
+    parser.add_argument("--config", type=str, default="configs/prepare_asvspoof.yaml")
     parser.add_argument("--num-samples", type=int, default=3)
     args = parser.parse_args()
 
