@@ -7,6 +7,7 @@ import torch
 
 from xai_bench.config import PrepareDataConfig
 from xai_bench.data.artifacts import LogMelExtractor, inject_artifact, load_fixed_waveform
+from xai_bench.data.dataset import save_split_parquet
 
 
 def build_split(
@@ -85,7 +86,7 @@ def main() -> None:
     for split_name, data in raw_splits.items():
         data["specs"] = (data["specs"] - train_mean) / train_std
         data["clean_specs"] = (data["clean_specs"] - train_mean) / train_std
-        torch.save(data, out_dir / f"{split_name}.pt")
+        save_split_parquet(data, out_dir / f"{split_name}.parquet")
 
     art_type = cfg.artifact.artifact_type
     is_additive = art_type in {"narrowband_noise", "sine_tone", "impulse_click"}

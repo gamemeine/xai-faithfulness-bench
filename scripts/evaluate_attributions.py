@@ -9,7 +9,7 @@ from xai_bench.attributions.integrated_gradients import integrated_gradients
 from xai_bench.attributions.occlusion import occlusion
 from xai_bench.attributions.smoothgrad_squared import smoothgrad_squared
 from xai_bench.config import AttributionConfig
-from xai_bench.data.dataset import PlantedAudioDataset
+from xai_bench.data.dataset import PlantedAudioDataset, load_split_parquet
 from xai_bench.metrics.deletion import deletion_curve
 from xai_bench.metrics.ground_truth import ground_truth_recovery
 from xai_bench.metrics.insertion import insertion_curve
@@ -29,9 +29,9 @@ def main():
     with open(cfg.processed_dir / "metadata.json", encoding="utf-8") as file:
         metadata = json.load(file)
     model = ResNet18Detector.load_from_checkpoint(cfg.checkpoint_path, map_location=device).to(device).eval()
-    dataset = PlantedAudioDataset(cfg.processed_dir / "test.pt")
+    dataset = PlantedAudioDataset(cfg.processed_dir / "test.parquet")
 
-    train = torch.load(cfg.processed_dir / "train.pt", map_location="cpu", weights_only=True)["specs"]
+    train = load_split_parquet(cfg.processed_dir / "train.parquet")["specs"]
     noise_mean = train.mean(dim=(0, 2)).reshape(1, 1, -1, 1).to(device)
     noise_std = train.std(dim=(0, 2)).reshape(1, 1, -1, 1).to(device)
     del train
