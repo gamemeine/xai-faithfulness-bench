@@ -1,7 +1,7 @@
 seed: 42
 
 data:
-  processed_dir: "data/processed/asvspoof/planted_bandstop_40db"
+  processed_dir: "data/processed/partial-spoof/standard"
   batch_size: 32
   num_workers: 4
 
@@ -12,5 +12,5 @@ model:
 trainer:
   max_epochs: 15
   log_dir: "tb_logs"
-  experiment_name: "resnet18_bandstop_40db"
-  checkpoint_dir: "checkpoints/asvspoof/resnet18_bandstop_40db"
+  experiment_name: "resnet18_standard"
+  checkpoint_dir: "checkpoints/partial-spoof/resnet18_standard"

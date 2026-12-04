@@ -1,8 +1,8 @@
 data:
-  processed_dir: "data/processed/asvspoof/control_unplanted"
+  processed_dir: "data/processed/partial-spoof/real_into_real"
   batch_size: 32
   num_workers: 4
 
 evaluation:
-  checkpoint_path: "checkpoints/asvspoof/resnet18_control_unplanted/best-epoch=08-val_acc=0.5060.ckpt"
-  output_json: "results/asvspoof_test/eval_resnet18_control_unplanted.json"
+  checkpoint_path: "checkpoints/partial-spoof/resnet18_standard/best-epoch=10-val_acc=0.9640.ckpt"
+  output_json: "results/partial-spoof_test/eval_resnet18_real_into_real.json"
