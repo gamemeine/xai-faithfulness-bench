@@ -1,0 +1,11 @@
+{
+  "test_accuracy": 0.828000009059906,
+  "test_auroc": 0.904088020324707,
+  "mean_prob_with_artifact": 0.8235003352165222,
+  "mean_prob_after_clean_removal": 0.2322278916835785,
+  "mean_prob_after_silence_masking": 0.24178415536880493,
+  "prob_drop_clean_removal": 0.5912724137306213,
+  "prob_drop_silence_masking": 0.5817162394523621,
+  "decision_flip_rate_clean_removal": 0.8188405632972717,
+  "decision_flip_rate_silence_masking": 0.804347813129425
+}
