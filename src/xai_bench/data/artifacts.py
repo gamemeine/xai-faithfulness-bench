@@ -6,6 +6,7 @@ import scipy.signal as signal
 import soundfile as sf
 import torch
 import torchaudio
+from scipy.signal.windows import tukey
 
 from xai_bench.config import ArtifactConfig, AudioConfig
 
@@ -50,6 +51,12 @@ def inject_artifact(
     rng: np.random.Generator,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     num_samples = waveform.shape[-1]
+    n_frames = num_samples // audio_cfg.hop_length + 1
+    gt_mask = torch.zeros((audio_cfg.n_mels, n_frames), dtype=torch.float32)
+
+    if art_cfg.artifact_type == "none":
+        return waveform.clone(), gt_mask
+
     art_samples = int(art_cfg.duration_sec * audio_cfg.sample_rate)
 
     margin = int(0.2 * audio_cfg.sample_rate)
@@ -84,7 +91,9 @@ def inject_artifact(
         raw_art = torch.from_numpy(rng.standard_normal(art_samples)).to(waveform.dtype)
         mel_low, mel_high = 0, audio_cfg.n_mels - 1
     elif art_cfg.artifact_type == "bandstop":
-        segment = modified[start_sample:end_sample].numpy()
+        # Zero-phase bandstop filtering on the full clip avoids edge transients and comb-filter phase issues.
+        # Blending with linear stopband gain g = 10^(-attenuation_db / 20) yields exact attenuation in dB
+        # inside [freq_low_hz, freq_high_hz] while keeping the GT mask size fixed across strength levels.
         sos = signal.butter(
             4,
             [art_cfg.freq_low_hz, art_cfg.freq_high_hz],
@@ -92,7 +101,12 @@ def inject_artifact(
             fs=audio_cfg.sample_rate,
             output="sos",
         )
-        modified[start_sample:end_sample] = torch.from_numpy(signal.sosfiltfilt(sos, segment).copy()).to(waveform.dtype)
+        filtered = torch.from_numpy(signal.sosfiltfilt(sos, waveform.numpy()).copy()).to(waveform.dtype)
+        gain = 10.0 ** (-art_cfg.attenuation_db / 20.0)
+        window = torch.from_numpy(tukey(art_samples, alpha=0.1)).to(waveform.dtype)
+        seg_orig = waveform[start_sample:end_sample]
+        seg_filt = filtered[start_sample:end_sample]
+        modified[start_sample:end_sample] = seg_orig - window * (1.0 - gain) * (seg_orig - seg_filt)
         mel_low, mel_high = extractor.hz_to_mel_bins(art_cfg.freq_low_hz, art_cfg.freq_high_hz)
     else:
         raise ValueError(f"Unsupported artifact_type: {art_cfg.artifact_type}")
@@ -102,8 +116,6 @@ def inject_artifact(
         window = torch.hann_window(art_samples, dtype=waveform.dtype)
         modified[start_sample:end_sample] += raw_art * (target_rms / art_rms) * window
 
-    n_frames = num_samples // audio_cfg.hop_length + 1
-    gt_mask = torch.zeros((audio_cfg.n_mels, n_frames), dtype=torch.float32)
     frame_start = start_sample // audio_cfg.hop_length
     frame_end = min(n_frames, math.ceil(end_sample / audio_cfg.hop_length))
     gt_mask[mel_low : mel_high + 1, frame_start:frame_end] = 1.0

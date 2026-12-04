@@ -22,7 +22,13 @@ def main() -> None:
     test_files = sorted((cfg.paths.raw_audio_dir / "test").glob("*.flac"))
     chosen_indices = rng.choice(len(test_files), size=args.num_samples, replace=False)
 
-    subfolder_name = f"{cfg.artifact.artifact_type}_{cfg.artifact.snr_db}db"
+    art_type = cfg.artifact.artifact_type
+    if art_type == "bandstop":
+        subfolder_name = f"bandstop_{cfg.artifact.attenuation_db}db"
+    elif art_type == "none":
+        subfolder_name = "control_unplanted"
+    else:
+        subfolder_name = f"{art_type}_{cfg.artifact.snr_db}db"
     out_dir = Path("samples") / subfolder_name
     out_dir.mkdir(parents=True, exist_ok=True)
 

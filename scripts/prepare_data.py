@@ -21,9 +21,9 @@ def build_split(
     for i, path in enumerate(paths):
         waveform = load_fixed_waveform(path, target_len)
         clean_spec = extractor(waveform)
-        label = int(i % 2)  # Balanced 50/50: 0 = clean, 1 = planted artifact
+        label = int(i % 2)  # Balanced 50/50: 0 = clean, 1 = planted artifact (or unplanted control)
 
-        if label == 1:
+        if label == 1 and cfg.artifact.artifact_type != "none":
             planted_wav, gt_mask = inject_artifact(waveform, cfg.audio, cfg.artifact, extractor, rng)
             spec = extractor(planted_wav)
         else:
@@ -51,7 +51,10 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = PrepareDataConfig.from_yaml(args.config)
-    rng = np.random.default_rng(cfg.seed)
+    # Decouple split selection RNG from artifact injection RNG so all artifact variants and
+    # the unplanted control dataset share identical train/val/test clips and labels.
+    split_rng = np.random.default_rng(cfg.seed)
+    art_rng = np.random.default_rng(cfg.seed)
     extractor = LogMelExtractor(cfg.audio)
 
     split_limits = {
@@ -67,9 +70,9 @@ def main() -> None:
         if not all_paths:
             raise FileNotFoundError(f"No .flac files found in {subset_dir}")
 
-        chosen_indices = rng.permutation(len(all_paths))[:max_clips]
+        chosen_indices = split_rng.permutation(len(all_paths))[:max_clips]
         paths = [all_paths[i] for i in chosen_indices]
-        raw_splits[split_name] = build_split(paths, cfg, extractor, rng)
+        raw_splits[split_name] = build_split(paths, cfg, extractor, art_rng)
 
     # Compute normalization statistics strictly on the training set
     train_mean = float(raw_splits["train"]["specs"].mean().item())
@@ -84,9 +87,17 @@ def main() -> None:
         data["clean_specs"] = (data["clean_specs"] - train_mean) / train_std
         torch.save(data, out_dir / f"{split_name}.pt")
 
+    art_type = cfg.artifact.artifact_type
+    is_additive = art_type in {"narrowband_noise", "sine_tone", "impulse_click"}
+    has_freq_band = art_type in {"narrowband_noise", "sine_tone", "bandstop"}
     metadata = {
-        "artifact_type": cfg.artifact.artifact_type,
-        "snr_db": cfg.artifact.snr_db,
+        "artifact_type": art_type,
+        "snr_db": cfg.artifact.snr_db if is_additive else None,
+        "attenuation_db": cfg.artifact.attenuation_db if art_type == "bandstop" else None,
+        "duration_sec": cfg.artifact.duration_sec if art_type != "none" else None,
+        "freq_low_hz": cfg.artifact.freq_low_hz if has_freq_band else None,
+        "freq_high_hz": cfg.artifact.freq_high_hz if has_freq_band else None,
+        "seed": cfg.seed,
         "train_mean": train_mean,
         "train_std": train_std,
         "raw_silence_value": extractor.raw_silence_value,
@@ -96,7 +107,7 @@ def main() -> None:
     with open(out_dir / "metadata.json", "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
 
-    print(f"Generated dataset in: {out_dir}")
+    print(f"Generated dataset ({art_type}) in: {out_dir}")
     print(f"Calculated normalized silence value: {silence_norm_val:.4f}")
 
 

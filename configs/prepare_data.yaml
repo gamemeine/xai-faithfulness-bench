@@ -2,12 +2,12 @@ seed: 42
 
 paths:
   raw_audio_dir: "data/raw/asvspoof-bonafide"
-  output_dir: "data/processed/asvspoof/planted_narrowband_0db"
+  output_dir: "data/processed/asvspoof/planted_bandstop_6db"
 
 splits:
-  max_train_clips: 1000   # 500 clean + 500 planted
-  max_val_clips: 200      # 100 clean + 100 planted
-  max_test_clips: 200     # 100 clean + 100 planted (100 planted clips for prototype)
+  max_train_clips: 2580   # 1290 clean + 1290 planted (all available train bonafide)
+  max_val_clips: 1000      # 250 clean + 250 planted
+  max_test_clips: 1000     # 500 clean + 500 planted
 
 audio:
   sample_rate: 16000
@@ -19,8 +19,9 @@ audio:
   eps_floor: 1.0e-6
 
 artifact:
-  artifact_type: "narrowband_noise"  # Options: narrowband_noise, sine_tone, impulse_click, bandstop
-  snr_db: 0.0
+  artifact_type: "bandstop"  # Options: narrowband_noise, sine_tone, impulse_click, bandstop, none
+  snr_db: 0                      # Additive artifacts (weak / medium / strong): -30.0 / -15.0 / 0.0
+  attenuation_db: 6               # Bandstop only (weak / medium / strong): 6.0 / 18.0 / 40.0
   duration_sec: 0.6
   freq_low_hz: 1500.0
   freq_high_hz: 3000.0

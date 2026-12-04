@@ -1,8 +1,8 @@
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 
 
 class PathsConfig(BaseModel):
@@ -27,11 +27,21 @@ class AudioConfig(BaseModel):
 
 
 class ArtifactConfig(BaseModel):
-    artifact_type: Literal["sine_tone", "impulse_click", "narrowband_noise", "bandstop"]
+    artifact_type: Literal["sine_tone", "impulse_click", "narrowband_noise", "bandstop", "none"]
     snr_db: float = 0.0
+    attenuation_db: float = Field(default=18.0, ge=0.0)
     duration_sec: float = 0.6
     freq_low_hz: float = 1500.0
     freq_high_hz: float = 3000.0
+
+    @field_validator("artifact_type", mode="before")
+    @classmethod
+    def _normalize_artifact_type(cls, value: Any) -> Any:
+        if value is None:
+            return "none"
+        if isinstance(value, str) and value.strip().lower() in {"none", "null"}:
+            return "none"
+        return value
 
 
 class PrepareDataConfig(BaseModel):
